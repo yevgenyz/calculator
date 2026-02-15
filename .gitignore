@@ -1,0 +1,16 @@
+*.jar
+
+# --- Gradle Wrapper (IMPORTANT: DO NOT IGNORE THESE) ---
+# We explicitly allow these even if a general rule matches them
+!gradlew
+!gradlew.bat
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+/.gradle
+/.idea
+/build
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db

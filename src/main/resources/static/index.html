@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .input-section {
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result-section {
+            margin-top: 30px;
+        }
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 60px;
+        }
+        .result-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .result-value {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            color: #333;
+            word-break: break-all;
+        }
+        .variables {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .variable {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .variable-name {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+        .variable-value {
+            font-family: 'Courier New', monospace;
+            color: #333;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+        .error {
+            background: #fee;
+            border-color: #fcc;
+            color: #c33;
+        }
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .examples strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .examples code {
+            display: block;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Calculator</h1>
+        <p class="subtitle">Text-based expression calculator with Java-like syntax</p>
+        
+        <div class="input-section">
+            <label for="input"></label><textarea id="input" placeholder="Enter expressions (one per line)...
+i = 0
+j = ++i
+x = i++ + 5
+y = (5 + 3) * 10
+i += y"></textarea>
+        </div>
+        
+        <button onclick="calculate()">Calculate</button>
+        
+        <div class="result-section">
+            <div class="result-box" id="result">
+                <div class="result-label">Result</div>
+                <div class="result-value">Enter expressions and click Calculate</div>
+            </div>
+            <div id="variables"></div>
+        </div>
+        
+        <div class="examples">
+            <strong>Supported Operations:</strong>
+            <code>x = 5          // Assignment</code>
+            <code>y = x + 3      // Arithmetic: +, -, *, /</code>
+            <code>z = (x + y) * 2 // Parentheses</code>
+            <code>i++, ++i       // Increment (statement)</code>
+            <code>j = i++        // Post-increment (expression)</code>
+            <code>k = ++i        // Pre-increment (expression)</code>
+            <code>x += 5         // Compound: +=, -=, *=, /=</code>
+        </div>
+    </div>
+    
+    <script>
+        async function calculate() {
+            const input = document.getElementById('input').value;
+            const resultBox = document.getElementById('result');
+            const variablesDiv = document.getElementById('variables');
+            
+            if (!input.trim()) {
+                resultBox.innerHTML = '<div class="result-label">Result</div><div class="result-value">Please enter some expressions</div>';
+                variablesDiv.innerHTML = '';
+                return;
+            }
+            
+            const expressions = input.split('\n').filter(line => line.trim());
+            
+            try {
+                const response = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ expressions })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    resultBox.innerHTML = '<div class="result-label">Error</div><div class="result-value error">' + 
+                        (data.message || 'Unknown error') + '</div>';
+                    resultBox.classList.add('error');
+                    variablesDiv.innerHTML = '';
+                    return;
+                }
+                
+                resultBox.classList.remove('error');
+                resultBox.innerHTML = '<div class="result-label">Result</div><div class="result-value">' + 
+                    data.result + '</div>';
+                
+                // Display variables
+                if (data.variables && Object.keys(data.variables).length > 0) {
+                    let html = '<div class="variables">';
+                    for (const [name, value] of Object.entries(data.variables)) {
+                        html += `<div class="variable">
+                            <div class="variable-name">${name}</div>
+                            <div class="variable-value">${value}</div>
+                        </div>`;
+                    }
+                    html += '</div>';
+                    variablesDiv.innerHTML = html;
+                } else {
+                    variablesDiv.innerHTML = '';
+                }
+                
+            } catch (error) {
+                resultBox.innerHTML = '<div class="result-label">Error</div><div class="result-value error">' + 
+                    error.message + '</div>';
+                resultBox.classList.add('error');
+                variablesDiv.innerHTML = '';
+            }
+        }
+        
+        // Allow Ctrl+Enter to calculate
+        document.getElementById('input').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>

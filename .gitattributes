@@ -1,0 +1,5 @@
+# Ensure shell scripts always use LF (Unix style)
+gradlew text eol=lf
+
+# Ensure batch files always use CRLF (Windows style)
+gradlew.bat text eol=crlf

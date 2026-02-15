@@ -1,0 +1,162 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.gradleup.shadow' version '9.3.1'
+    id 'jacoco'
+}
+
+group = 'org.xyz.taboola.calculator'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Javalin for web interface
+    implementation 'io.javalin:javalin:6.7.0'
+    implementation 'org.slf4j:slf4j-simple:2.0.12'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.1'
+    
+    // OpenAPI/Swagger
+    implementation 'io.javalin.community.openapi:javalin-openapi-plugin:6.7.0'
+    implementation 'io.javalin.community.openapi:javalin-swagger-plugin:6.7.0'
+//    implementation 'io.swagger.core.v3:swagger-annotations:2.2.42'
+    annotationProcessor 'io.javalin.community.openapi:openapi-annotation-processor:6.7.0'
+
+    // Dependency Injection - Guice with Jakarta
+    implementation 'com.google.inject:guice:7.0.0'
+    implementation 'jakarta.inject:jakarta.inject-api:2.0.1'
+
+    // JUnit 5 for testing
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // AssertJ for fluent assertions
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+
+    // Mockito for mocking
+    testImplementation 'org.mockito:mockito-core:5.21.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.21.0'
+
+    constraints {
+        implementation('com.google.guava:guava:33.5.0-jre') {
+            because 'fixes CVE-2023-2976/CVE-2020-8908 and resolves JPMS module issues found in earlier 31.0.1 version ' +
+                    'that comes with com.google.inject:guice:7.0.0'
+        }
+    }
+}
+
+application {
+    mainClass = 'org.xyz.taboola.calculator.CalculatorApplication'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events = ["passed", "skipped", "failed"]
+        exceptionFormat= "full"
+        showStandardStreams = false
+    }
+    finalizedBy jacocoTestReport
+}
+
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                '**/CalculatorApplication.class'
+            ])
+        }))
+    }
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+check {
+    dependsOn jacocoTestCoverageVerification
+}
+
+// Create fat JAR with all dependencies
+shadowJar {
+    archiveBaseName.set('calculator')
+    archiveClassifier.set('')
+    archiveVersion.set('1.0.0')
+    manifest {
+        attributes 'Main-Class': 'org.xyz.taboola.calculator.CalculatorApplication'
+    }
+}
+
+tasks.named('build') {
+    dependsOn shadowJar
+}
+
+// Task to run with sample input
+tasks.register('runSample', JavaExec) {
+    group = 'application'
+    description = 'Run the calculator with sample_input.txt'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.xyz.taboola.calculator.CalculatorApplication'
+    args 'sample_input.txt'
+}
+
+// Task to run web server
+tasks.register('runWeb', JavaExec) {
+    group = 'application'
+    description = 'Start the web server'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.xyz.taboola.calculator.CalculatorApplication'
+    args '--web'
+}
+
+// Task to run integration tests
+tasks.register('integrationTest', Test) {
+    group = 'verification'
+    description = 'Run integration tests'
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+
+    useJUnitPlatform {
+        includeTags = ['integration']
+    }
+}
+
+// Task to run unit tests
+tasks.register('unitTest', Test) {
+    group = 'verification'
+    description = 'Run unit tests'
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+
+    useJUnitPlatform {
+        excludeTags = ['integration']
+    }
+}
