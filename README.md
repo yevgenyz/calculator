@@ -19,7 +19,7 @@ A professional, extensible text-based calculator with clean architecture, compre
 
 ```bash
 # Start web server
-docker-compose up
+docker-compose up calculator
 
 # Access at http://localhost:8080
 ```
@@ -37,11 +37,16 @@ docker-compose up
 # Run with file input
 ./gradlew runSample
 # or
-java -jar build/libs/calculator-1.0.0.jar sample_input.txt
+java -jar build/libs/calculator-*.jar sample_input.txt
 
 # Run interactively
-java -jar build/libs/calculator-1.0.0.jar
+java -jar build/libs/calculator-*.jar
+
+# Get current version
+./gradlew printVersion
 ```
+
+> **Note:** The JAR filename includes the version (e.g., `calculator-1.0.0.jar`). Use the wildcard `calculator-*.jar` to run the JAR regardless of version, or check the exact version with `./gradlew printVersion`.
 
 ## 📋 Requirements
 
@@ -140,18 +145,18 @@ java -jar build/libs/calculator-1.0.0.jar
 
 **CLI Mode - File Input:**
 ```bash
-java -jar build/libs/calculator-1.0.0.jar input.txt
+java -jar build/libs/calculator-*.jar input.txt
 ```
 
 **CLI Mode - Interactive:**
 ```bash
-java -jar build/libs/calculator-1.0.0.jar
+java -jar build/libs/calculator-*.jar
 # Enter expressions, empty line to finish
 ```
 
 **Web Server Mode:**
 ```bash
-java -jar build/libs/calculator-1.0.0.jar --web
+java -jar build/libs/calculator-*.jar --web
 # Server starts on http://localhost:8080
 ```
 
@@ -202,7 +207,7 @@ docker-compose --profile cli up calculator-cli
 ```bash
 ./gradlew runWeb
 # or
-java -jar build/libs/calculator-1.0.0.jar --web
+java -jar build/libs/calculator-*.jar --web
 ```
 
 ### Endpoints
@@ -298,23 +303,6 @@ x /= 4                   // x = x / 4 → 6
 
 ## ✅ Testing
 
-### Test Structure
-
-```
-src/test/java/com/calculator/
-├── parser/
-│   ├── LexerTest.java          # Tokenization tests
-│   └── ParserTest.java         # Parsing tests
-├── operations/
-│   └── OperationsTest.java     # Operation tests
-├── evaluator/
-│   └── EvaluatorTest.java      # Evaluation tests
-├── renderer/
-│   └── OutputRendererTest.java # Rendering tests
-└── integration/
-    └── IntegrationTest.java    # E2E tests
-```
-
 ### Running Tests
 
 ```bash
@@ -341,6 +329,7 @@ src/test/java/com/calculator/
 - **Evaluator**: Expression evaluation, statement execution
 - **Renderer**: Output formatting
 - **Integration**: Complete workflows, requirements validation
+- **API E2E test**
 
 ## 🔌 Extensibility
 
@@ -439,24 +428,7 @@ Output:
 - Rate limiting on API
 - Authentication/authorization
 - Metrics and monitoring
-- Floating-point numbers
-- Variable scoping (functions)
-- Custom functions
 
-## 📄 License
-
-This is a coding exercise solution. Use as reference or starting point for your own projects.
-
-## 🤝 Contributing
-
-This is an exercise solution, but the architecture demonstrates:
-- Clean code principles
-- SOLID principles
-- Test-driven development
-- Domain-driven design
-- Production-ready patterns
-
-Feel free to use as a reference for building extensible calculator systems!
 
 ## 📚 Key Technologies
 

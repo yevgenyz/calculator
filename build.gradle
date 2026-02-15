@@ -8,6 +8,11 @@ plugins {
 group = 'org.xyz.taboola.calculator'
 version = '1.0.0'
 
+// Centralized version property (accessible throughout build)
+ext {
+    appVersion = version
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -23,11 +28,10 @@ dependencies {
     implementation 'io.javalin:javalin:6.7.0'
     implementation 'org.slf4j:slf4j-simple:2.0.12'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.1'
-    
+
     // OpenAPI/Swagger
     implementation 'io.javalin.community.openapi:javalin-openapi-plugin:6.7.0'
     implementation 'io.javalin.community.openapi:javalin-swagger-plugin:6.7.0'
-//    implementation 'io.swagger.core.v3:swagger-annotations:2.2.42'
     annotationProcessor 'io.javalin.community.openapi:openapi-annotation-processor:6.7.0'
 
     // Dependency Injection - Guice with Jakarta
@@ -90,6 +94,7 @@ jacocoTestReport {
 }
 
 jacocoTestCoverageVerification {
+    dependsOn jacocoTestReport
     violationRules {
         rule {
             limit {
@@ -106,15 +111,25 @@ check {
 // Create fat JAR with all dependencies
 shadowJar {
     archiveBaseName.set('calculator')
-    archiveClassifier.set('')
-    archiveVersion.set('1.0.0')
+    archiveClassifier.set('all')
+    archiveVersion.set(appVersion)  // Use centralized version
     manifest {
         attributes 'Main-Class': 'org.xyz.taboola.calculator.CalculatorApplication'
     }
+    mergeServiceFiles() // Important for frameworks like Javalin/Jetty
 }
 
 tasks.named('build') {
     dependsOn shadowJar
+}
+
+// Task to print version (used by Dockerfile to get version dynamically)
+tasks.register('printVersion') {
+    group = 'help'
+    description = 'Print the application version'
+    doLast {
+        println appVersion
+    }
 }
 
 // Task to run with sample input

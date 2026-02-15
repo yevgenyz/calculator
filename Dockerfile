@@ -13,16 +13,23 @@ RUN gradle dependencies --no-daemon
 # Copy source code
 COPY src ./src
 
-# Build the application
+# Build the application and extract version
 RUN gradle shadowJar --no-daemon
+
+# Get the application version from Gradle
+RUN gradle printVersion --no-daemon --quiet > /tmp/version.txt
 
 # Final stage - minimal runtime image
 FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 
-# Copy the built JAR from build stage
-COPY --from=build /app/build/libs/calculator-1.0.0.jar ./calculator.jar
+# Get version from build stage
+COPY --from=build /tmp/version.txt /tmp/version.txt
+
+# Copy the built JAR using dynamic version
+# Note: We use a wildcard since we know there's only one JAR with the pattern
+COPY --from=build /app/build/libs/calculator-*-all.jar ./calculator.jar
 
 # Copy sample input file
 COPY sample_input.txt ./sample_input.txt
