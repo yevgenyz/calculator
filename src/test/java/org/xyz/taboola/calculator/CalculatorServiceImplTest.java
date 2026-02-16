@@ -58,7 +58,7 @@ class CalculatorServiceImplTest {
 
         when(parserProvider.get()).thenReturn(parser);
         when(contextProvider.get()).thenReturn(context);
-        when(parser.parse("x = 5")).thenReturn(List.of(statement));
+        when(parser.parse("x = 5")).thenReturn(statement);
 
         // Act
         ReadOnlyEvaluationContext result = underTest.evaluate(List.of("x = 5"));
@@ -84,8 +84,8 @@ class CalculatorServiceImplTest {
 
         when(parserProvider.get()).thenReturn(parser1, parser2);
         when(contextProvider.get()).thenReturn(context);
-        when(parser1.parse("x = 5")).thenReturn(List.of(stmt1));
-        when(parser2.parse("y = 10")).thenReturn(List.of(stmt2));
+        when(parser1.parse("x = 5")).thenReturn(stmt1);
+        when(parser2.parse("y = 10")).thenReturn(stmt2);
 
         // Act
         ReadOnlyEvaluationContext result = underTest.evaluate(List.of("x = 5", "y = 10"));
@@ -96,25 +96,6 @@ class CalculatorServiceImplTest {
         verify(contextProvider).get();
         verify(parser1).parse("x = 5");
         verify(parser2).parse("y = 10");
-        verify(evaluator).evaluateStatement(eq(stmt1), eq(context));
-        verify(evaluator).evaluateStatement(eq(stmt2), eq(context));
-    }
-
-    @Test
-    @DisplayName("Should handle multiple statements per expression")
-    void testMultipleStatementsPerExpression() {
-        // Arrange
-        Statement stmt1 = new Statement.Assignment("x", new Expression.NumberLiteral(5));
-        Statement stmt2 = new Statement.Assignment("y", new Expression.NumberLiteral(10));
-
-        when(parserProvider.get()).thenReturn(parser);
-        when(contextProvider.get()).thenReturn(context);
-        when(parser.parse("x = 5; y = 10")).thenReturn(List.of(stmt1, stmt2));
-
-        // Act
-        underTest.evaluate(List.of("x = 5; y = 10"));
-
-        // Assert
         verify(evaluator).evaluateStatement(eq(stmt1), eq(context));
         verify(evaluator).evaluateStatement(eq(stmt2), eq(context));
     }
@@ -160,9 +141,9 @@ class CalculatorServiceImplTest {
 
         when(parserProvider.get()).thenReturn(parser1, parser2, parser3);
         when(contextProvider.get()).thenReturn(context);
-        when(parser1.parse(any())).thenReturn(List.of());
-        when(parser2.parse(any())).thenReturn(List.of());
-        when(parser3.parse(any())).thenReturn(List.of());
+        when(parser1.parse(any())).thenReturn(null);
+        when(parser2.parse(any())).thenReturn(null);
+        when(parser3.parse(any())).thenReturn(null);
 
         // Act
         underTest.evaluate(List.of("a", "b", "c"));
@@ -187,8 +168,8 @@ class CalculatorServiceImplTest {
 
         when(parserProvider.get()).thenReturn(parser1, parser2);
         when(contextProvider.get()).thenReturn(context);
-        when(parser1.parse(any())).thenReturn(List.of(stmt1));
-        when(parser2.parse(any())).thenReturn(List.of(stmt2));
+        when(parser1.parse(any())).thenReturn(stmt1);
+        when(parser2.parse(any())).thenReturn(stmt2);
 
         // Act
         underTest.evaluate(List.of("x = 5", "y = 10"));

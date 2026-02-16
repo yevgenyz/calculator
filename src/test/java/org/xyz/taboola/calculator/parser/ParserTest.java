@@ -25,12 +25,11 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse simple assignment")
     void testSimpleAssignment() {
-        List<Statement> statements = parser.parse("x = 5");
+        Statement statement = parser.parse("x = 5");
 
-        assertThat(statements).hasSize(1);
-        assertThat(statements.getFirst()).isInstanceOf(Statement.Assignment.class);
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         assertThat(assignment.variable()).isEqualTo("x");
         assertThat(assignment.expression()).isInstanceOf(Expression.NumberLiteral.class);
     }
@@ -38,9 +37,10 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse binary operation")
     void testBinaryOperation() {
-        List<Statement> statements = parser.parse("x = 5 + 3");
+        Statement statement = parser.parse("x = 5 + 3");
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         assertThat(assignment.expression()).isInstanceOf(Expression.BinaryOperation.class);
 
         Expression.BinaryOperation binOp = (Expression.BinaryOperation) assignment.expression();
@@ -50,9 +50,10 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse pre-increment")
     void testPreIncrement() {
-        List<Statement> statements = parser.parse("j = ++i");
+        Statement statement = parser.parse("j = ++i");
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         assertThat(assignment.expression()).isInstanceOf(Expression.UnaryPrefix.class);
 
         Expression.UnaryPrefix unary = (Expression.UnaryPrefix) assignment.expression();
@@ -63,9 +64,10 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse post-increment")
     void testPostIncrement() {
-        List<Statement> statements = parser.parse("j = i++");
+        Statement statement = parser.parse("j = i++");
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         assertThat(assignment.expression()).isInstanceOf(Expression.UnaryPostfix.class);
 
         Expression.UnaryPostfix unary = (Expression.UnaryPostfix) assignment.expression();
@@ -76,21 +78,20 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse expression statement")
     void testExpressionStatement() {
-        List<Statement> statements = parser.parse("++i");
+        Statement statement = parser.parse("++i");
 
-        assertThat(statements).hasSize(1);
-        assertThat(statements.getFirst()).isInstanceOf(Statement.ExpressionStatement.class);
-
-        Statement.ExpressionStatement stmt = (Statement.ExpressionStatement) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.ExpressionStatement.class);
+        Statement.ExpressionStatement stmt = (Statement.ExpressionStatement) statement;
         assertThat(stmt.expression()).isInstanceOf(Expression.UnaryPrefix.class);
     }
 
     @Test
     @DisplayName("Should parse compound assignment")
     void testCompoundAssignment() {
-        List<Statement> statements = parser.parse("x += 5");
+        Statement statement = parser.parse("x += 5");
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         assertThat(assignment.variable()).isEqualTo("x");
         assertThat(assignment.expression()).isInstanceOf(Expression.CompoundAssignment.class);
     }
@@ -98,17 +99,18 @@ abstract class ParserTest {
     @Test
     @DisplayName("Should parse parentheses")
     void testParentheses() {
-        List<Statement> statements = parser.parse("x = (5 + 3) * 2");
+        Statement statement = parser.parse("x = (5 + 3) * 2");
 
-        assertThat(statements).hasSize(1);
+        assertThat(statement).isNotNull();
     }
 
     @Test
     @DisplayName("Should respect operator precedence")
     void testOperatorPrecedence() {
-        List<Statement> statements = parser.parse("x = 2 + 3 * 4");
+        Statement statement = parser.parse("x = 2 + 3 * 4");
 
-        Statement.Assignment assignment = (Statement.Assignment) statements.getFirst();
+        assertThat(statement).isInstanceOf(Statement.Assignment.class);
+        Statement.Assignment assignment = (Statement.Assignment) statement;
         Expression.BinaryOperation expr = (Expression.BinaryOperation) assignment.expression();
 
         // Should be (2 + (3 * 4)), so outer operator is +
@@ -170,6 +172,6 @@ abstract class ParserTest {
             "null"
     }, nullValues = "null")
     void testEmptyString(String input) {
-        assertThat(parser.parse(input)).isEmpty();
+        assertThat(parser.parse(input)).isNull();
     }
 }

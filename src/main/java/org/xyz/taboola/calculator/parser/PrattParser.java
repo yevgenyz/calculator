@@ -2,7 +2,6 @@ package org.xyz.taboola.calculator.parser;
 
 import jakarta.inject.Inject;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -13,7 +12,6 @@ import java.util.Map;
  * - Operator precedence handled naturally through numeric precedence values
  * - No separate method per precedence level
  * - Easy to add new operators - just add to precedence map
- * - More concise (~150 lines vs 200+)
  */
 final class PrattParser implements Parser {
 
@@ -47,28 +45,25 @@ final class PrattParser implements Parser {
     }
 
     @Override
-    public List<Statement> parse(String input) {
+    public Statement parse(String input) {
         tokens = lexer.tokenize(input);
         position = 0;
 
-        List<Statement> statements = new ArrayList<>();
+        final Statement statement = isNotAtEnd() ? parseStatement() : null;
 
-        if (isNotAtEnd()) {
-            statements.add(parseStatement());
-        }
         // Ensure we're at EOF - no trailing tokens allowed
-        if (isNotAtEnd() && current().type() != Token.TokenType.EOF) {
+        if (isNotAtEnd() && peek().type() != Token.TokenType.EOF) {
             throw new ParseException(
-                    "Unexpected token after statement: %s at position %d".formatted(current(), current().position())
+                    "Unexpected token after statement: %s at position %d".formatted(peek(), peek().position())
             );
         }
 
-        return statements;
+        return statement;
     }
 
     private Statement parseStatement() {
         // Check for assignment first: IDENTIFIER (= | += | -= | *= | /=)
-        if (current().type() == Token.TokenType.IDENTIFIER) {
+        if (peek().type() == Token.TokenType.IDENTIFIER) {
             int savedPosition = position;
             Token identifier = advance();
 
@@ -102,7 +97,7 @@ final class PrattParser implements Parser {
     private Expression parseExpression(int minPrecedence) {
         Expression left = parsePrefix();
 
-        while (isNotAtEnd() && getPrecedence(current().type()) > minPrecedence) {
+        while (isNotAtEnd() && getPrecedence(peek().type()) > minPrecedence) {
             Token operator = advance();
             int precedence = getPrecedence(operator.type());
             Expression right = parseExpression(precedence);
@@ -113,7 +108,7 @@ final class PrattParser implements Parser {
     }
 
     private Expression parsePrefix() {
-        Token token = current();
+        Token token = peek();
 
         // Pre-increment/decrement
         if (token.type() == Token.TokenType.INCREMENT ||
@@ -128,7 +123,7 @@ final class PrattParser implements Parser {
     }
 
     private Expression parsePrimary() {
-        Token token = current();
+        Token token = peek();
 
         // Number
         if (match(Token.TokenType.NUMBER)) {
@@ -187,7 +182,7 @@ final class PrattParser implements Parser {
     }
 
     private boolean check(Token.TokenType type) {
-        return isNotAtEnd() && current().type() == type;
+        return isNotAtEnd() && peek().type() == type;
     }
 
     private Token advance() {
@@ -196,10 +191,10 @@ final class PrattParser implements Parser {
     }
 
     private boolean isNotAtEnd() {
-        return position < tokens.size() && current().type() != Token.TokenType.EOF;
+        return position < tokens.size() && peek().type() != Token.TokenType.EOF;
     }
 
-    private Token current() {
+    private Token peek() {
         if (position >= tokens.size()) {
             return tokens.getLast();
         }
@@ -212,6 +207,6 @@ final class PrattParser implements Parser {
 
     private Token consume(Token.TokenType type, String errorMessage) {
         if (check(type)) return advance();
-        throw new ParseException(errorMessage + " at position " + current().position());
+        throw new ParseException(errorMessage + " at position " + peek().position());
     }
 }

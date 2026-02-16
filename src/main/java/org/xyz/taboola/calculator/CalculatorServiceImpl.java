@@ -34,10 +34,8 @@ final class CalculatorServiceImpl implements CalculatorService {
         EvaluationContext context = contextProvider.get();
 
         for (String expression : expressions) {
-            List<Statement> statements = parserProvider.get().parse(expression);
-            for (Statement statement : statements) {
-                evaluator.evaluateStatement(statement, context);
-            }
+            Statement statement = parserProvider.get().parse(expression);
+            evaluator.evaluateStatement(statement, context);
         }
 
         return context;

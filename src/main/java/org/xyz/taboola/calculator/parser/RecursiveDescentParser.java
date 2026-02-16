@@ -2,7 +2,6 @@ package org.xyz.taboola.calculator.parser;
 
 import jakarta.inject.Inject;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,28 +20,25 @@ final class RecursiveDescentParser implements Parser {
     }
 
     @Override
-    public List<Statement> parse(String input) {
+    public Statement parse(String input) {
         tokens = lexer.tokenize(input);
         position = 0;  // Explicit reset for clarity
 
-        List<Statement> statements = new ArrayList<>();
+        final Statement statement = !isAtEnd() ? parseStatement() : null;
 
-        if (!isAtEnd()) {
-            statements.add(parseStatement());
-        }
         // Ensure we consumed everything - no trailing tokens allowed
-        if (!isAtEnd() && current().type() != Token.TokenType.EOF) {
+        if (!isAtEnd() && peek().type() != Token.TokenType.EOF) {
             throw new ParseException(
-                    "Unexpected token after statement: %s at position %d".formatted(current(), current().position())
+                    "Unexpected token after statement: %s at position %d".formatted(peek(), peek().position())
             );
         }
 
-        return statements;
+        return statement;
     }
 
     private Statement parseStatement() {
         // Check for assignment: IDENTIFIER (= | += | -= | *= | /=) expression
-        if (current().type() == Token.TokenType.IDENTIFIER) {
+        if (peek().type() == Token.TokenType.IDENTIFIER) {
             int savedPosition = position;
             Token identifier = advance();
 
@@ -143,7 +139,7 @@ final class RecursiveDescentParser implements Parser {
             return expr;
         }
 
-        throw new ParseException("Unexpected token: " + current());
+        throw new ParseException("Unexpected token: " + peek());
     }
 
     // Helper methods
@@ -167,7 +163,7 @@ final class RecursiveDescentParser implements Parser {
 
     private boolean check(Token.TokenType type) {
         if (isAtEnd()) return false;
-        return current().type() == type;
+        return peek().type() == type;
     }
 
     private Token advance() {
@@ -176,10 +172,10 @@ final class RecursiveDescentParser implements Parser {
     }
 
     private boolean isAtEnd() {
-        return position >= tokens.size() || current().type() == Token.TokenType.EOF;
+        return position >= tokens.size() || peek().type() == Token.TokenType.EOF;
     }
 
-    private Token current() {
+    private Token peek() {
         if (position >= tokens.size()) {
             return tokens.getLast(); // Return EOF
         }
@@ -192,7 +188,7 @@ final class RecursiveDescentParser implements Parser {
 
     private Token consume(Token.TokenType type, String errorMessage) {
         if (check(type)) return advance();
-        throw new ParseException(errorMessage + " at position " + current().position());
+        throw new ParseException(errorMessage + " at position " + peek().position());
     }
 
     /**

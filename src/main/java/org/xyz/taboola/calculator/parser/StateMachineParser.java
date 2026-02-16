@@ -63,22 +63,19 @@ final class StateMachineParser implements Parser {
     }
 
     @Override
-    public List<Statement> parse(String input) {
+    public Statement parse(String input) {
         tokens = lexer.tokenize(input);
         position = 0;
 
-        List<Statement> statements = new ArrayList<>();
-        if (isNotAtEnd()) {
-            statements.add(parseStatement());
-        }
+        final Statement statement = isNotAtEnd() ? parseStatement() : null;
         // Ensure we're at EOF - no trailing tokens allowed
-        if (isNotAtEnd() && current().type() != Token.TokenType.EOF) {
+        if (isNotAtEnd() && peek().type() != Token.TokenType.EOF) {
             throw new ParseException(
-                    "Unexpected token after statement: %s at position %d".formatted(current(), current().position())
+                    "Unexpected token after statement: %s at position %d".formatted(peek(), peek().position())
             );
         }
 
-        return statements;
+        return statement;
     }
 
     private Statement parseStatement() {
@@ -92,7 +89,7 @@ final class StateMachineParser implements Parser {
         );
 
         while (ctx.state != State.DONE) {
-            Token token = current();
+            Token token = peek();
 
             ctx = switch (ctx.state) {
                 case START -> handleStart(ctx, token);
@@ -101,7 +98,7 @@ final class StateMachineParser implements Parser {
                 case EXPRESSION -> handleExpression(ctx, token);
                 case BINARY_OP_SEEN -> handleBinaryOpSeen(ctx, token);
                 // Should not happen
-                default -> throw new IllegalStateException("Unexpected value: " + ctx.state);
+                case DONE -> throw new IllegalStateException("Unexpected value: " + ctx.state);
             };
         }
 
@@ -215,7 +212,7 @@ final class StateMachineParser implements Parser {
         Expression binOp = new Expression.BinaryOperation(leftExpr, operator, rightExpr);
 
         // Check for more operators
-        if (isNotAtEnd() && isBinaryOperator(current().type())) {
+        if (isNotAtEnd() && isBinaryOperator(peek().type())) {
             return ctx.withExpr(binOp).withState(State.EXPRESSION);
         }
 
@@ -237,7 +234,7 @@ final class StateMachineParser implements Parser {
     }
 
     private Expression parsePrimaryExpression() {
-        Token token = current();
+        Token token = peek();
 
         return switch (token.type()) {
             case NUMBER -> {
@@ -329,7 +326,7 @@ final class StateMachineParser implements Parser {
     }
 
     private boolean check(Token.TokenType type) {
-        return isNotAtEnd() && current().type() == type;
+        return isNotAtEnd() && peek().type() == type;
     }
 
     private Token advance() {
@@ -338,10 +335,10 @@ final class StateMachineParser implements Parser {
     }
 
     private boolean isNotAtEnd() {
-        return position < tokens.size() && current().type() != Token.TokenType.EOF;
+        return position < tokens.size() && peek().type() != Token.TokenType.EOF;
     }
 
-    private Token current() {
+    private Token peek() {
         if (position >= tokens.size()) {
             return tokens.getLast();
         }
@@ -354,6 +351,6 @@ final class StateMachineParser implements Parser {
 
     private Token consume(Token.TokenType type, String errorMessage) {
         if (check(type)) return advance();
-        throw new ParseException(errorMessage + " at position " + current().position());
+        throw new ParseException(errorMessage + " at position " + peek().position());
     }
 }
