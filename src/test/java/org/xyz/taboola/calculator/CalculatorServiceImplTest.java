@@ -14,7 +14,6 @@ import org.xyz.taboola.calculator.parser.Expression;
 import org.xyz.taboola.calculator.parser.Parser;
 import org.xyz.taboola.calculator.parser.Statement;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -99,44 +98,6 @@ class CalculatorServiceImplTest {
         verify(parser2).parse("y = 10");
         verify(evaluator).evaluateStatement(eq(stmt1), eq(context));
         verify(evaluator).evaluateStatement(eq(stmt2), eq(context));
-    }
-
-    @Test
-    @DisplayName("Should skip null expressions")
-    void testSkipNullExpressions() {
-        // Arrange
-        Statement statement = new Statement.Assignment("x", new Expression.NumberLiteral(5));
-
-        when(parserProvider.get()).thenReturn(parser);
-        when(contextProvider.get()).thenReturn(context);
-        when(parser.parse("x = 5")).thenReturn(List.of(statement));
-
-        // Act
-        underTest.evaluate(Arrays.asList(null, "x = 5", null));
-
-        // Assert
-        verify(parserProvider, times(1)).get(); // Only once for non-null
-        verify(parser, times(1)).parse("x = 5");
-        verify(evaluator, times(1)).evaluateStatement(any(), any());
-    }
-
-    @Test
-    @DisplayName("Should skip empty expressions")
-    void testSkipEmptyExpressions() {
-        // Arrange
-        Statement statement = new Statement.Assignment("x", new Expression.NumberLiteral(5));
-
-        when(parserProvider.get()).thenReturn(parser);
-        when(contextProvider.get()).thenReturn(context);
-        when(parser.parse("x = 5")).thenReturn(List.of(statement));
-
-        // Act
-        underTest.evaluate(List.of("", "  ", "x = 5", "\t"));
-
-        // Assert
-        verify(parserProvider, times(1)).get();
-        verify(parser, times(1)).parse("x = 5");
-        verify(evaluator, times(1)).evaluateStatement(any(), any());
     }
 
     @Test

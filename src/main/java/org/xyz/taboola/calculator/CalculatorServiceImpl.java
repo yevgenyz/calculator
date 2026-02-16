@@ -13,7 +13,6 @@ import java.util.List;
 
 /**
  * Core business logic for evaluating calculator expressions.
- * Shared between CLI and Web interfaces.
  */
 @Singleton
 final class CalculatorServiceImpl implements CalculatorService {
@@ -35,12 +34,7 @@ final class CalculatorServiceImpl implements CalculatorService {
         EvaluationContext context = contextProvider.get();
 
         for (String expression : expressions) {
-            if (expression == null || expression.trim().isEmpty()) {
-                continue;
-            }
-
-            var parser = parserProvider.get();
-            List<Statement> statements = parser.parse(expression);
+            List<Statement> statements = parserProvider.get().parse(expression);
             for (Statement statement : statements) {
                 evaluator.evaluateStatement(statement, context);
             }

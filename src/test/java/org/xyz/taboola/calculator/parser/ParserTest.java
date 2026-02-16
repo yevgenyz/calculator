@@ -3,6 +3,8 @@ package org.xyz.taboola.calculator.parser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 
@@ -157,5 +159,16 @@ class ParserTest {
         assertThatThrownBy(() -> parser.parse("i=j++ 777 "))
                 .isInstanceOf(ParseException.class)
                 .hasMessageContaining("Unexpected token after statement: Token(NUMBER, '777', pos=6) at position 6");
+    }
+
+    @DisplayName("Should return empty list for an empty input")
+    @ParameterizedTest
+    @CsvSource(value = {
+            "''",
+            "'  \t'",
+            "null"
+    }, nullValues = "null")
+    void testEmptyString(String input) {
+        assertThat(parser.parse(input)).isEmpty();
     }
 }

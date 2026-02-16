@@ -2,6 +2,7 @@ package org.xyz.taboola.calculator.parser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Lexical analyzer that converts input text into tokens.
@@ -13,11 +14,11 @@ final class LexerImpl implements Lexer {
 
     @Override
     public List<Token> tokenize(String input) {
-        this.input = input;
+        this.input = Optional.ofNullable(input).orElse("");
         List<Token> tokens = new ArrayList<>();
 
-        while (position < input.length()) {
-            char current = input.charAt(position);
+        while (position < this.input.length()) {
+            char current = this.input.charAt(position);
 
             // Skip whitespace
             if (Character.isWhitespace(current)) {
@@ -38,8 +39,8 @@ final class LexerImpl implements Lexer {
             }
 
             // Two-character operators
-            if (position + 1 < input.length()) {
-                String twoChar = input.substring(position, position + 2);
+            if (position + 1 < this.input.length()) {
+                String twoChar = this.input.substring(position, position + 2);
                 Token.TokenType type = switch (twoChar) {
                     case "++" -> Token.TokenType.INCREMENT;
                     case "--" -> Token.TokenType.DECREMENT;
