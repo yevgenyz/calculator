@@ -8,9 +8,16 @@ plugins {
 group = 'org.xyz.taboola.calculator'
 version = '1.0.0'
 
-// Centralized version property (accessible throughout build)
 ext {
+    // Centralized version property
     appVersion = version
+    // JVM args to suppress Guice warnings on Java 21+
+    suppressWarningsjvmArgs = [
+            '--add-opens=java.base/java.lang=ALL-UNNAMED',
+            '--add-opens=java.base/java.util=ALL-UNNAMED',
+            '-XX:+EnableDynamicAgentLoading', // Fixes Mockito agent warning
+            '--sun-misc-unsafe-memory-access=allow' // Specific Java 25 silence flag
+    ]
 }
 
 java {
@@ -61,6 +68,13 @@ dependencies {
 
 application {
     mainClass = 'org.xyz.taboola.calculator.CalculatorApplication'
+    applicationDefaultJvmArgs = suppressWarningsjvmArgs
+}
+
+tasks.configureEach { task ->
+    if (task.hasProperty('jvmArgs')) {
+        task.jvmArgs=suppressWarningsjvmArgs
+    }
 }
 
 test {
@@ -114,7 +128,10 @@ shadowJar {
     archiveClassifier.set('all')
     archiveVersion.set(appVersion)  // Use centralized version
     manifest {
-        attributes 'Main-Class': 'org.xyz.taboola.calculator.CalculatorApplication'
+        attributes (
+                'Main-Class': 'org.xyz.taboola.calculator.CalculatorApplication',
+                'Implementation-Version': appVersion
+        )
     }
     mergeServiceFiles() // Important for frameworks like Javalin/Jetty
 }
@@ -123,7 +140,6 @@ tasks.named('build') {
     dependsOn shadowJar
 }
 
-// Task to print version (used by Dockerfile to get version dynamically)
 tasks.register('printVersion') {
     group = 'help'
     description = 'Print the application version'
@@ -154,10 +170,8 @@ tasks.register('runWeb', JavaExec) {
 tasks.register('integrationTest', Test) {
     group = 'verification'
     description = 'Run integration tests'
-
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-
     useJUnitPlatform {
         includeTags = ['integration']
     }
@@ -167,10 +181,8 @@ tasks.register('integrationTest', Test) {
 tasks.register('unitTest', Test) {
     group = 'verification'
     description = 'Run unit tests'
-
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-
     useJUnitPlatform {
         excludeTags = ['integration']
     }

@@ -13,22 +13,14 @@ RUN gradle dependencies --no-daemon
 # Copy source code
 COPY src ./src
 
-# Build the application and extract version
+# Build the application
 RUN gradle shadowJar --no-daemon
-
-# Get the application version from Gradle
-RUN gradle printVersion --no-daemon --quiet > /tmp/version.txt
 
 # Final stage - minimal runtime image
 FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 
-# Get version from build stage
-COPY --from=build /tmp/version.txt /tmp/version.txt
-
-# Copy the built JAR using dynamic version
-# Note: We use a wildcard since we know there's only one JAR with the pattern
 COPY --from=build /app/build/libs/calculator-*-all.jar ./calculator.jar
 
 # Copy sample input file
@@ -37,9 +29,16 @@ COPY sample_input.txt ./sample_input.txt
 # Expose web server port
 EXPOSE 8080
 
-# Default command: run web server
-CMD ["java", "-jar", "calculator.jar", "--web"]
+# Default entrypoint with JVM args to suppress Guice warnings on Java 21+
+ENTRYPOINT ["java", \
+            "--add-opens=java.base/java.lang=ALL-UNNAMED", \
+            "--add-opens=java.base/java.util=ALL-UNNAMED", \
+            "-XX:+EnableDynamicAgentLoading", \
+            "--sun-misc-unsafe-memory-access=allow", \
+            "-jar", \
+            "calculator.jar"]
 
-# Alternative commands:
-# CLI mode: docker run calculator java -jar calculator.jar sample_input.txt
-# Interactive: docker run -it calculator java -jar calculator.jar
+# Run ommands for different operating modes:
+# Interactive: docker run -it calculator
+# Web: docker run calculator --web
+# CLI: docker run calculator sample_input.txt

@@ -7,6 +7,7 @@ services:
     container_name: calculator-app
     ports:
       - "8080:8080"
+    command: --web
     environment:
       - JAVA_OPTS=-Xmx128m
     restart: unless-stopped
@@ -22,6 +23,6 @@ services:
     build: .
     image: calculator:latest
     container_name: calculator-cli
-    command: ["java", "-jar", "calculator.jar", "sample_input.txt"]
+    command: "sample_input.txt"
     profiles:
       - cli
