@@ -2,6 +2,7 @@ package org.xyz.taboola.calculator.operations;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.google.inject.Scopes;
 import com.google.inject.multibindings.Multibinder;
 import jakarta.inject.Singleton;
 
@@ -12,16 +13,16 @@ public class OperationsModule extends AbstractModule {
     protected void configure() {
         // Define Multibinders
         Multibinder<BinaryOperation> binaryBinder = Multibinder.newSetBinder(binder(), BinaryOperation.class);
-        binaryBinder.addBinding().to(AddOperation.class);
-        binaryBinder.addBinding().to(SubtractOperation.class);
-        binaryBinder.addBinding().to(MultiplyOperation.class);
-        binaryBinder.addBinding().to(DivideOperation.class);
+        binaryBinder.addBinding().to(AddOperation.class).in(Scopes.SINGLETON);
+        binaryBinder.addBinding().to(SubtractOperation.class).in(Scopes.SINGLETON);
+        binaryBinder.addBinding().to(MultiplyOperation.class).in(Scopes.SINGLETON);
+        binaryBinder.addBinding().to(DivideOperation.class).in(Scopes.SINGLETON);
 
         Multibinder<UnaryOperation> unaryBinder = Multibinder.newSetBinder(binder(), UnaryOperation.class);
-        unaryBinder.addBinding().to(PreIncrementOperation.class);
-        unaryBinder.addBinding().to(PostIncrementOperation.class);
-        unaryBinder.addBinding().to(PreDecrementOperation.class);
-        unaryBinder.addBinding().to(PostDecrementOperation.class);
+        unaryBinder.addBinding().to(PreIncrementOperation.class).in(Scopes.SINGLETON);
+        unaryBinder.addBinding().to(PostIncrementOperation.class).in(Scopes.SINGLETON);
+        unaryBinder.addBinding().to(PreDecrementOperation.class).in(Scopes.SINGLETON);
+        unaryBinder.addBinding().to(PostDecrementOperation.class).in(Scopes.SINGLETON);
     }
 
     @Provides

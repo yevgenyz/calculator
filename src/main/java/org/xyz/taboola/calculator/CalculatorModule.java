@@ -1,6 +1,7 @@
 package org.xyz.taboola.calculator;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Scopes;
 import org.xyz.taboola.calculator.evaluator.EvaluatorModule;
 import org.xyz.taboola.calculator.operations.OperationsModule;
 import org.xyz.taboola.calculator.parser.ParserModule;
@@ -18,7 +19,7 @@ public class CalculatorModule extends AbstractModule {
         install(new OperationsModule());
         install(new EvaluatorModule());
 
-        bind(Renderer.class).to(OutputRenderer.class);
-        bind(CalculatorService.class).to(CalculatorServiceImpl.class);
+        bind(Renderer.class).to(OutputRenderer.class).in(Scopes.SINGLETON);
+        bind(CalculatorService.class).to(CalculatorServiceImpl.class).in(Scopes.SINGLETON);
     }
 }

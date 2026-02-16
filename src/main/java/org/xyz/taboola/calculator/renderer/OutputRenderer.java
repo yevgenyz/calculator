@@ -1,5 +1,6 @@
 package org.xyz.taboola.calculator.renderer;
 
+import jakarta.inject.Singleton;
 import org.xyz.taboola.calculator.evaluator.ReadOnlyEvaluationContext;
 
 import java.text.MessageFormat;
@@ -10,6 +11,7 @@ import java.util.stream.Collectors;
  * Renders evaluation results in the standard format: (var1=value1,var2=value2,...)
  * Variables are sorted alphabetically.
  */
+@Singleton
 public final class OutputRenderer implements Renderer {
 
     @Override
