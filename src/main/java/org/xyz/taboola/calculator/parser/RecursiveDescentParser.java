@@ -2,7 +2,6 @@ package org.xyz.taboola.calculator.parser;
 
 import jakarta.inject.Inject;
 
-import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,37 +9,32 @@ import java.util.List;
  * Recursive descent parser for calculator expressions.
  * Handles operator precedence and supports both assignment and expression statements.
  */
-final class ParserImpl implements Parser {
+final class RecursiveDescentParser implements Parser {
     private final Lexer lexer;
 
     private List<Token> tokens;
     private int position;
 
     @Inject
-    public ParserImpl(Lexer lexer) {
+    public RecursiveDescentParser(Lexer lexer) {
         this.lexer = lexer;
-        this.position = 0;
     }
 
     @Override
     public List<Statement> parse(String input) {
+        tokens = lexer.tokenize(input);
+        position = 0;  // Explicit reset for clarity
+
         List<Statement> statements = new ArrayList<>();
 
-        tokens = lexer.tokenize(input);
-        while (!isAtEnd()) {
-            if (peek().type() == Token.TokenType.EOF) {
-                break;
-            }
+        if (!isAtEnd()) {
             statements.add(parseStatement());
-
-            if (!isAtEnd() && peek().type() != Token.TokenType.EOF) {
-                throw new ParseException(
-                        MessageFormat.format("Unexpected token after statement: {0} at position {1}",
-                                peek(),
-                                peek().position()
-                        )
-                );
-            }
+        }
+        // Ensure we consumed everything - no trailing tokens allowed
+        if (!isAtEnd() && current().type() != Token.TokenType.EOF) {
+            throw new ParseException(
+                    "Unexpected token after statement: %s at position %d".formatted(current(), current().position())
+            );
         }
 
         return statements;
@@ -48,7 +42,7 @@ final class ParserImpl implements Parser {
 
     private Statement parseStatement() {
         // Check for assignment: IDENTIFIER (= | += | -= | *= | /=) expression
-        if (peek().type() == Token.TokenType.IDENTIFIER) {
+        if (current().type() == Token.TokenType.IDENTIFIER) {
             int savedPosition = position;
             Token identifier = advance();
 
@@ -58,12 +52,12 @@ final class ParserImpl implements Parser {
                 return new Statement.Assignment(identifier.value(), expr);
             }
 
-            // Compound assignment
+            // Compound assignment (+=, -=, *=, /=)
             if (matchAny(Token.TokenType.PLUS_ASSIGN, Token.TokenType.MINUS_ASSIGN,
                     Token.TokenType.MULTIPLY_ASSIGN, Token.TokenType.DIVIDE_ASSIGN)) {
-                Token operator = previous();
+                Token.TokenType operatorType = previous().type();
+                String op = extractOperator(operatorType);  // Clean mapping instead of substring
                 Expression expr = parseExpression();
-                String op = operator.value().substring(0, 1); // Remove the '='
                 return new Statement.Assignment(
                         identifier.value(),
                         new Expression.CompoundAssignment(identifier.value(), op, expr)
@@ -80,10 +74,6 @@ final class ParserImpl implements Parser {
     }
 
     private Expression parseExpression() {
-        return parseAddSubtract();
-    }
-
-    private Expression parseAddSubtract() {
         Expression left = parseMultiplyDivide();
 
         while (matchAny(Token.TokenType.PLUS, Token.TokenType.MINUS)) {
@@ -153,7 +143,7 @@ final class ParserImpl implements Parser {
             return expr;
         }
 
-        throw new ParseException("Unexpected token: " + peek());
+        throw new ParseException("Unexpected token: " + current());
     }
 
     // Helper methods
@@ -177,7 +167,7 @@ final class ParserImpl implements Parser {
 
     private boolean check(Token.TokenType type) {
         if (isAtEnd()) return false;
-        return peek().type() == type;
+        return current().type() == type;
     }
 
     private Token advance() {
@@ -186,10 +176,10 @@ final class ParserImpl implements Parser {
     }
 
     private boolean isAtEnd() {
-        return position >= tokens.size() || peek().type() == Token.TokenType.EOF;
+        return position >= tokens.size() || current().type() == Token.TokenType.EOF;
     }
 
-    private Token peek() {
+    private Token current() {
         if (position >= tokens.size()) {
             return tokens.getLast(); // Return EOF
         }
@@ -200,8 +190,22 @@ final class ParserImpl implements Parser {
         return tokens.get(position - 1);
     }
 
-    private Token consume(Token.TokenType type, String message) {
+    private Token consume(Token.TokenType type, String errorMessage) {
         if (check(type)) return advance();
-        throw new ParseException(message + " at position " + peek().position());
+        throw new ParseException(errorMessage + " at position " + current().position());
+    }
+
+    /**
+     * Extract the binary operator from a compound assignment token.
+     * E.g., PLUS_ASSIGN -> "+"
+     */
+    private static String extractOperator(Token.TokenType type) {
+        return switch (type) {
+            case PLUS_ASSIGN -> "+";
+            case MINUS_ASSIGN -> "-";
+            case MULTIPLY_ASSIGN -> "*";
+            case DIVIDE_ASSIGN -> "/";
+            default -> throw new IllegalStateException("Not a compound assignment: " + type);
+        };
     }
 }

@@ -6,6 +6,7 @@ public class ParserModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(Lexer.class).to(LexerImpl.class);
-        bind(Parser.class).to(ParserImpl.class);
+//        bind(Parser.class).to(RecursiveDescentParser.class);
+        bind(Parser.class).to(PrattParser.class);
     }
 }

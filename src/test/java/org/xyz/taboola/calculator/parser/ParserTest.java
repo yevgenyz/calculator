@@ -11,15 +11,16 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DisplayName("Parser Tests")
-class ParserTest {
+abstract class ParserTest {
     private Parser parser;
 
     @BeforeEach
     void setUp() {
         Lexer lexer = new LexerImpl();
-        parser = new ParserImpl(lexer);
+        parser = createParser(lexer);
     }
+
+    abstract protected Parser createParser(Lexer lexer);
 
     @Test
     @DisplayName("Should parse simple assignment")
